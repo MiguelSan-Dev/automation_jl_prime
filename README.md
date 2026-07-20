@@ -472,6 +472,7 @@ leadsales-export-rpa/
 │  └─ workflows/
 │     └─ request-leadsales-export.yml  # Workflow de GitHub Actions
 ├─ src/
+│  ├─ auto-login.js                    # Login automático con fallback
 │  ├─ bootstrap-session.js             # Script de login interactivo
 │  ├─ request-export.js                # Script principal de exportación
 │  ├─ selectors.js                     # Selectores configurables
@@ -483,6 +484,7 @@ leadsales-export-rpa/
 ├─ .env.example                        # Plantilla de variables de entorno
 ├─ .gitignore                          # Archivos a ignorar
 ├─ package.json                        # Dependencias y scripts
+├─ package-lock.json                   # Lockfile de npm (versionado)
 └─ README.md                           # Este archivo
 
 ```
