@@ -1,0 +1,29 @@
+{
+  "name": "leadsales-export-rpa",
+  "version": "1.0.0",
+  "description": "Automatización con Playwright para solicitar exportación CSV de leads desde LeadSales",
+  "type": "module",
+  "main": "src/request-export.js",
+  "scripts": {
+    "session": "node src/bootstrap-session.js",
+    "export": "node src/request-export.js",
+    "test:local": "HEADLESS=false node src/request-export.js"
+  },
+  "keywords": [
+    "playwright",
+    "automation",
+    "rpa",
+    "leadsales",
+    "csv-export"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {}
+}

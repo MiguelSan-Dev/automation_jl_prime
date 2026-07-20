@@ -1,0 +1,95 @@
+name: Request LeadSales Export
+
+on:
+  # Permitir ejecución manual
+  workflow_dispatch:
+  
+  # Ejecutar automáticamente cada 30 minutos
+  schedule:
+    # Cron: cada 30 minutos
+    # GitHub Actions usa UTC, ajustar según necesidad
+    - cron: '*/30 * * * *'
+
+# Evitar ejecuciones simultáneas
+concurrency:
+  group: leadsales-export
+  cancel-in-progress: false
+
+jobs:
+  request-export:
+    name: Solicitar exportación CSV
+    runs-on: ubuntu-latest
+    
+    # Timeout de 10 minutos
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Instalar dependencias
+        run: npm ci
+      
+      - name: Instalar navegadores de Playwright
+        run: npx playwright install --with-deps chromium
+      
+      - name: Crear directorio auth
+        run: mkdir -p auth
+      
+      - name: Reconstruir storageState desde secret
+        run: |
+          echo "${{ secrets.LEADSALES_STORAGE_STATE_B64 }}" | base64 -d | gunzip > auth/leadsales-state.json
+          echo "✅ StorageState reconstruido y descomprimido"
+      
+      - name: Configurar variables de entorno
+        run: |
+          echo "LEADSALES_LOGIN_URL=${{ secrets.LEADSALES_LOGIN_URL }}" >> $GITHUB_ENV
+          echo "LEADSALES_LEADS_URL=${{ secrets.LEADSALES_LEADS_URL }}" >> $GITHUB_ENV
+          echo "HEADLESS=true" >> $GITHUB_ENV
+          echo "STORAGE_STATE_PATH=auth/leadsales-state.json" >> $GITHUB_ENV
+          echo "TZ=America/Mexico_City" >> $GITHUB_ENV
+          echo "EXPORT_BUTTON_TEXT=${{ secrets.EXPORT_BUTTON_TEXT }}" >> $GITHUB_ENV
+          echo "CONFIRM_EXPORT_BUTTON_TEXT=${{ secrets.CONFIRM_EXPORT_BUTTON_TEXT }}" >> $GITHUB_ENV
+          echo "POST_EXPORT_SUCCESS_TEXT=${{ secrets.POST_EXPORT_SUCCESS_TEXT }}" >> $GITHUB_ENV
+          echo "DEFAULT_TIMEOUT=30000" >> $GITHUB_ENV
+          echo "NAVIGATION_TIMEOUT=60000" >> $GITHUB_ENV
+          # Credenciales opcionales para login automático
+          if [ -n "${{ secrets.LEADSALES_EMAIL }}" ]; then
+            echo "LEADSALES_EMAIL=${{ secrets.LEADSALES_EMAIL }}" >> $GITHUB_ENV
+          fi
+          if [ -n "${{ secrets.LEADSALES_PASSWORD }}" ]; then
+            echo "LEADSALES_PASSWORD=${{ secrets.LEADSALES_PASSWORD }}" >> $GITHUB_ENV
+          fi
+      
+      - name: Ejecutar solicitud de exportación
+        id: export
+        run: npm run export
+        continue-on-error: true
+      
+      - name: Subir screenshots de diagnóstico (solo si falla)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-error-${{ github.run_number }}
+          path: artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      
+      - name: Verificar resultado
+        if: steps.export.outcome == 'failure'
+        run: |
+          echo "❌ La solicitud de exportación falló"
+          echo "Revisa los logs arriba y los screenshots en artifacts"
+          exit 1
+      
+      - name: Resultado exitoso
+        if: steps.export.outcome == 'success'
+        run: |
+          echo "✅ Exportación solicitada exitosamente"
+          echo "LeadSales enviará el CSV al correo configurado"
