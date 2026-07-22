@@ -8,7 +8,7 @@ on:
   schedule:
     # Cron: cada 30 minutos
     # GitHub Actions usa UTC, ajustar según necesidad
-    - cron: '*/30 * * * *'
+    - cron: '*/15 * * * *'
 
 # Evitar ejecuciones simultáneas
 concurrency:
