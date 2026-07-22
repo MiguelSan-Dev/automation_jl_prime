@@ -64,7 +64,7 @@ jobs:
             echo "LEADSALES_EMAIL=${{ secrets.LEADSALES_EMAIL }}" >> $GITHUB_ENV
           fi
           if [ -n "${{ secrets.LEADSALES_PASSWORD }}" ]; then
-            echo "LEADSALES_PASSWORD=${{ secrets.LEADSALES_PASSWORD }}" >> $GITHUB_ENV
+            echo 'LEADSALES_PASSWORD=${{ secrets.LEADSALES_PASSWORD }}' >> $GITHUB_ENV
           fi
       
       - name: Ejecutar solicitud de exportación
